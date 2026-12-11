@@ -1,0 +1,20 @@
+{
+  "$comment": "gbench versions gbtui's contract tests (test/contract) have passed against. CI pins the last tested commit; the canary runs gbench@main. gbt doctor warns outside this list; it does not refuse to run.",
+  "tested": [
+    {
+      "version": "0.6.0",
+      "source": "git+https://github.com/google-deepmind/gbench",
+      "date": "2026-12-11",
+      "fixtures": "test/fixtures/gbench-0.6.0",
+      "commit": "4af37e665f07aac1372b0d4a7bc89d08c653055d"
+    }
+  ],
+  "install": {
+    "python": "3.12",
+    "spec": "gbench @ git+https://github.com/google-deepmind/gbench",
+    "with": [
+      "transformers"
+    ]
+  },
+  "scaffold_contract": "2"
+}

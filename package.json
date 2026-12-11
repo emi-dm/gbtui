@@ -1,0 +1,62 @@
+{
+  "name": "gbtui",
+  "version": "0.1.0",
+  "description": "The canonical terminal UI and agent-friendly CLI for Google DeepMind's gbench",
+  "type": "module",
+  "license": "Apache-2.0",
+  "bin": {
+    "gbt": "./dist/main.js",
+    "gbtui": "./dist/main.js"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node src/main.ts",
+    "test": "node --test 'test/unit/*.test.ts' 'test/e2e/*.test.ts' 'test/screens/*.test.ts' 'test/contract/*.test.ts'",
+    "typecheck": "tsc -p tsconfig.check.json --noEmit",
+    "build": "node scripts/gen-assets.ts && tsc -p tsconfig.build.json",
+    "build:native": "node scripts/gen-assets.ts && scriptc build src/main.ts -o dist/gbt",
+    "prepack": "npm run build",
+    "dev": "node src/main.ts",
+    "assets": "node scripts/gen-assets.ts",
+    "docs": "node src/main.ts docs --out docs/index.html --no-open",
+    "test:fast": "node --test 'test/unit/*.test.ts' 'test/screens/*.test.ts'",
+    "test:contract": "node --test 'test/contract/*.test.ts'",
+    "check": "npm run typecheck && npm test",
+    "prepare": "git rev-parse --git-dir >/dev/null 2>&1 && git config core.hooksPath .githooks || true"
+  },
+  "dependencies": {
+    "hyparquet-writer": "^0.18.8",
+    "tui": "^0.4.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "scriptc": "^0.5.2",
+    "typescript": "^7.0.2"
+  },
+  "allowScripts": {
+    "scriptc@0.5.2": true
+  },
+  "files": [
+    "dist",
+    "skills",
+    "docker",
+    "gbench-compat.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/emi-dm/gbtui.git"
+  },
+  "keywords": [
+    "gbench",
+    "llm",
+    "benchmark",
+    "evaluation",
+    "tui",
+    "terminal",
+    "agents"
+  ]
+}

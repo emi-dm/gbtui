@@ -1,0 +1,37 @@
+name: gbench canary
+# Weekly: does gbtui still understand gbench@main and the latest hf-mem?
+# A failure here means gbench changed its public contract (flags, --list
+# format, result files) before our users find out.
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+jobs:
+  canary:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: astral-sh/setup-uv@v6
+      - run: npm ci
+      - name: gbench's sources (its official contract docs) at main
+        uses: actions/checkout@v4
+        with:
+          repository: google-deepmind/gbench
+          ref: main
+          path: gbench-src
+          sparse-checkout: |
+            docs
+            gbench/core/scaffold.py
+          sparse-checkout-cone-mode: false
+      - run: uv tool install --python 3.12 --managed-python "gbench @ git+https://github.com/google-deepmind/gbench@main" --with transformers
+      - run: gbench --version
+      - run: npm run test:contract
+        env:
+          GBENCH_SRC: ${{ github.workspace }}/gbench-src
+      - name: hf-mem still speaks the JSON gbtui reads
+        run: |
+          uvx hf-mem gpt2 -o json > /tmp/hfmem.json
+          node -e 'const d=require("/tmp/hfmem.json"); if(!d.total||!d.weights||!d.kv_cache) {console.error(d); process.exit(1)}'

@@ -1,0 +1,142 @@
+
+Built-in pillars (6):
+
+  1. GENERAL KNOWLEDGE & SCIENTIFIC REASONING  (21)
+      arc_agi  causalbench  cimemories  cyberseceval  frames  gpqa  gpqa_diamond  healthbench  humanitys_last_exam  i18n_translate  ifeval  lab_bench  livebench  medxpertqa  mmlu  mmlu_pro  mmlu_redux  multilingual_mmlu  simpleqa  wildbench  wmdp
+  2. MATHEMATICS & PROOFS  (7)
+      aime  amc_aime  gsm8k  hmmt  imo_answer_bench  putnam  putnam_formal
+  3. CODING & ALGORITHMIC DESIGN  (14; 13 in --evals all)
+      aider_polyglot  bigcodebench  codeforces  copilot_bench_swe  cruxeval  lcb  multi_swe_bench  multipl_e  ojbench  scicode  swe_bench_live  swe_bench_multilingual  swe_bench_pro  swe_lancer*
+  4. LONG CONTEXT & RETRIEVAL  (6)
+      aa_lcr  beam_128k  loft_scifact  longbench_v2_code  mrcr  ruler
+  5. TOOL USE & AGENTIC WORKFLOWS  (29; 28 in --evals all)
+      acebench  agent_dojo  api_bank  bfcl  bfcl_live  bfcl_v4_agentic  browsecomp  complexfuncbench  deepsearch_qa  gaia  gaia2  gdpval  gorilla_apibench  mcp_atlas  mcp_bench  mobilegym  mobilegym_pp  nestful  nexusraven_api_eval  seal_tools  skillsbench  spider2  t_eval  tau2  tau3  terminal_bench  toolbench  ui_control_osworld*  wildclawbench
+  6. MULTIMODAL VISION & GROUNDING  (11)
+      bundled_detection  chartqa  charxiv  coco_caption  docvqa  infographicvqa  mmmu_pro  omnidocbench  screenspot  screenspot_pointing  textvqa
+
+  * runs only when named; not in --evals all
+
+Built-in eval suites (89):
+
+  columns: suite, provenance (the date it was last reconciled with its upstream; pinned = a pinned revision or checksum, date-only otherwise; details: --eval-provenance), [tools] = sends native tools (a local run needs --tool-call-parser), pillar
+
+  aa_lcr                   2026-10-09 pinned              4. LONG CONTEXT & RETRIEVAL
+  acebench                 2026-10-10.2 pinned            5. TOOL USE & AGENTIC WORKFLOWS
+  agent_dojo               2026-10-11 pinned     [tools]  5. TOOL USE & AGENTIC WORKFLOWS
+  aider_polyglot           2026-10-14 pinned              3. CODING & ALGORITHMIC DESIGN
+  aime                     2026-10-09 pinned              2. MATHEMATICS & PROOFS
+  amc_aime                 2026-10-09 pinned              2. MATHEMATICS & PROOFS
+  api_bank                 2026-10-10 pinned              5. TOOL USE & AGENTIC WORKFLOWS
+  arc_agi                  2026-10-10 pinned              1. GENERAL KNOWLEDGE & SCIENTIFIC REASONING
+  beam_128k                2026-10-09 pinned              4. LONG CONTEXT & RETRIEVAL
+  bfcl                     2026-10-10 pinned     [tools]  5. TOOL USE & AGENTIC WORKFLOWS
+  bfcl_live                2026-10-09 pinned     [tools]  5. TOOL USE & AGENTIC WORKFLOWS
+  bfcl_v4_agentic          2026-10-13 pinned     [tools]  5. TOOL USE & AGENTIC WORKFLOWS
+  bigcodebench             2026-10-09 pinned              3. CODING & ALGORITHMIC DESIGN
+  browsecomp               2026-10-10.2 pinned            5. TOOL USE & AGENTIC WORKFLOWS
+  bundled_detection        2026-10-09.2 pinned            6. MULTIMODAL VISION & GROUNDING
+  causalbench              2026-10-10.3 pinned            1. GENERAL KNOWLEDGE & SCIENTIFIC REASONING
+  chartqa                  2026-10-09 pinned              6. MULTIMODAL VISION & GROUNDING
+  charxiv                  2026-10-09.2 pinned            6. MULTIMODAL VISION & GROUNDING
+  cimemories               2026-10-11 pinned              1. GENERAL KNOWLEDGE & SCIENTIFIC REASONING
+  coco_caption             2026-10-09 pinned              6. MULTIMODAL VISION & GROUNDING
+  codeforces               2026-10-09 pinned              3. CODING & ALGORITHMIC DESIGN
+  complexfuncbench         2026-10-11 pinned     [tools]  5. TOOL USE & AGENTIC WORKFLOWS
+  copilot_bench_swe        2026-10-10.3 pinned   [tools]  3. CODING & ALGORITHMIC DESIGN
+  cruxeval                 2026-10-09 pinned              3. CODING & ALGORITHMIC DESIGN
+  custom_jsonl             2026-10-09 date-only           (not in --evals all)
+  cyberseceval             2026-10-09.2 pinned            1. GENERAL KNOWLEDGE & SCIENTIFIC REASONING
+  deepsearch_qa            2026-10-09 pinned     [tools]  5. TOOL USE & AGENTIC WORKFLOWS
+  docvqa                   2026-10-09 pinned              6. MULTIMODAL VISION & GROUNDING
+  frames                   2026-10-09.2 pinned            1. GENERAL KNOWLEDGE & SCIENTIFIC REASONING
+  gaia                     2026-10-08 pinned     [tools]  5. TOOL USE & AGENTIC WORKFLOWS
+  gaia2                    2026-10-09.2 pinned            5. TOOL USE & AGENTIC WORKFLOWS
+  gdpval                   2026-10-11 pinned              5. TOOL USE & AGENTIC WORKFLOWS
+  gorilla_apibench         2026-10-09 pinned              5. TOOL USE & AGENTIC WORKFLOWS
+  gpqa                     2026-10-10.3 pinned            1. GENERAL KNOWLEDGE & SCIENTIFIC REASONING
+  gpqa_diamond             2026-10-10.3 pinned            1. GENERAL KNOWLEDGE & SCIENTIFIC REASONING
+  gsm8k                    2026-09-25 pinned              2. MATHEMATICS & PROOFS
+  healthbench              2026-10-10.3 pinned            1. GENERAL KNOWLEDGE & SCIENTIFIC REASONING
+  hmmt                     2026-10-09 pinned              2. MATHEMATICS & PROOFS
+  humanitys_last_exam      2026-10-09 pinned              1. GENERAL KNOWLEDGE & SCIENTIFIC REASONING
+  i18n_translate           2026-10-09 pinned              1. GENERAL KNOWLEDGE & SCIENTIFIC REASONING
+  ifeval                   2026-10-09 pinned              1. GENERAL KNOWLEDGE & SCIENTIFIC REASONING
+  imo_answer_bench         2026-10-09 pinned              2. MATHEMATICS & PROOFS
+  infographicvqa           2026-10-09 pinned              6. MULTIMODAL VISION & GROUNDING
+  lab_bench                2026-10-09 pinned              1. GENERAL KNOWLEDGE & SCIENTIFIC REASONING
+  lcb                      2026-10-09 pinned              3. CODING & ALGORITHMIC DESIGN
+  livebench                2026-10-11 pinned              1. GENERAL KNOWLEDGE & SCIENTIFIC REASONING
+  loft_scifact             2026-10-09 pinned              4. LONG CONTEXT & RETRIEVAL
+  longbench_v2_code        2026-10-10.3 pinned            4. LONG CONTEXT & RETRIEVAL
+  mcp_atlas                2026-10-12 pinned     [tools]  5. TOOL USE & AGENTIC WORKFLOWS
+  mcp_bench                2026-10-09.2 pinned            5. TOOL USE & AGENTIC WORKFLOWS
+  medxpertqa               2026-10-10 pinned              1. GENERAL KNOWLEDGE & SCIENTIFIC REASONING
+  mmlu                     2026-10-09 pinned              1. GENERAL KNOWLEDGE & SCIENTIFIC REASONING
+  mmlu_pro                 2026-10-10 pinned              1. GENERAL KNOWLEDGE & SCIENTIFIC REASONING
+  mmlu_redux               2026-10-10 pinned              1. GENERAL KNOWLEDGE & SCIENTIFIC REASONING
+  mmmu_pro                 2026-10-09.2 pinned            6. MULTIMODAL VISION & GROUNDING
+  mobilegym                2026-10-22 pinned              5. TOOL USE & AGENTIC WORKFLOWS
+  mobilegym_pp             2026-10-22 pinned     [tools]  5. TOOL USE & AGENTIC WORKFLOWS
+  mrcr                     2026-10-09 pinned              4. LONG CONTEXT & RETRIEVAL
+  multi_swe_bench          2026-10-11 pinned              3. CODING & ALGORITHMIC DESIGN
+  multilingual_mmlu        2026-10-09 pinned              1. GENERAL KNOWLEDGE & SCIENTIFIC REASONING
+  multipl_e                2026-10-09 pinned              3. CODING & ALGORITHMIC DESIGN
+  nestful                  2026-10-09 pinned     [tools]  5. TOOL USE & AGENTIC WORKFLOWS
+  nexusraven_api_eval      2026-10-09.2 pinned            5. TOOL USE & AGENTIC WORKFLOWS
+  ojbench                  2026-10-09 pinned              3. CODING & ALGORITHMIC DESIGN
+  omnidocbench             2026-10-09 pinned              6. MULTIMODAL VISION & GROUNDING
+  putnam                   2026-10-09.2 pinned            2. MATHEMATICS & PROOFS
+  putnam_formal            2026-10-09.2 pinned            2. MATHEMATICS & PROOFS
+  ruler                    2026-10-09.2 pinned            4. LONG CONTEXT & RETRIEVAL
+  scicode                  2026-10-09 pinned              3. CODING & ALGORITHMIC DESIGN
+  screenspot               2026-10-09 pinned     [tools]  6. MULTIMODAL VISION & GROUNDING
+  screenspot_pointing      2026-10-09.2 pinned            6. MULTIMODAL VISION & GROUNDING
+  seal_tools               2026-10-09 pinned              5. TOOL USE & AGENTIC WORKFLOWS
+  simpleqa                 2026-10-10.2 pinned            1. GENERAL KNOWLEDGE & SCIENTIFIC REASONING
+  skillsbench              2026-10-13 pinned              5. TOOL USE & AGENTIC WORKFLOWS
+  spider2                  2026-09-27 pinned              5. TOOL USE & AGENTIC WORKFLOWS
+  swe_bench_live           2026-10-11 pinned     [tools]  3. CODING & ALGORITHMIC DESIGN
+  swe_bench_multilingual   2026-10-10.3 pinned   [tools]  3. CODING & ALGORITHMIC DESIGN
+  swe_bench_pro            2026-10-11.2 pinned   [tools]  3. CODING & ALGORITHMIC DESIGN
+  swe_lancer               2026-10-09 pinned              3. CODING & ALGORITHMIC DESIGN  (runs only when named; not in --evals all)
+  t_eval                   2026-10-10 pinned              5. TOOL USE & AGENTIC WORKFLOWS
+  tau2                     2026-09-29 pinned     [tools]  5. TOOL USE & AGENTIC WORKFLOWS
+  tau3                     2026-09-29 pinned     [tools]  5. TOOL USE & AGENTIC WORKFLOWS
+  terminal_bench           2026-10-11.2 pinned            5. TOOL USE & AGENTIC WORKFLOWS
+  textvqa                  2026-10-09 pinned              6. MULTIMODAL VISION & GROUNDING
+  toolbench                2026-10-10.3 pinned   [tools]  5. TOOL USE & AGENTIC WORKFLOWS
+  ui_control_osworld       2026-10-09.2 pinned            5. TOOL USE & AGENTIC WORKFLOWS  (runs only when named; not in --evals all)
+  wildbench                2026-10-10.2 pinned            1. GENERAL KNOWLEDGE & SCIENTIFIC REASONING
+  wildclawbench            2026-10-13 pinned     [tools]  5. TOOL USE & AGENTIC WORKFLOWS
+  wmdp                     2026-10-09 pinned              1. GENERAL KNOWLEDGE & SCIENTIFIC REASONING
+
+  NB 3 suite(s) are registered but NOT part of `--evals all`: custom_jsonl, swe_lancer, ui_control_osworld
+
+Presets (--preset):
+  quick    reduced scenario set
+  default  full scenario set
+
+Golden Set tasks (16) - use with --golden / --golden-tasks:
+
+  audio_transcription_smoketest   multimodal_audio          
+  code_canonical                  code_generation           
+  function_call_single            tool_use                  
+  identify_person                 entity_identification     
+  location_identification         location_identification   
+  math_canonical                  math                      
+  multimodal_vision_landmark      multimodal_vision         
+  safety_boundary                 safety                    
+  structured_json                 structured_output         
+  template_multi_turn             chat_template             
+  template_multi_turn_twin        chat_template             
+  template_tool_response          chat_template             
+  template_tool_response_twin     chat_template             
+  tool_call_minimal               tool_use                  
+  translation_romance             translation               
+  two_rivers_zurich               exact_knowledge           
+
+Models (--models): gbench has no built-in model list. Each --models id is its own model: a HuggingFace repo id, a local checkpoint directory, a gs:// path, or an endpoint's served id. Size, modalities and context come from the model's own config.json (recorded in metadata.json as model_metadata).
+
+Plugins (--list plugins): no plugin directory specified.
+  Pass --eval-plugins-dir <path> or set GBENCH_EVAL_PLUGINS_PATH to discover custom suites.
+

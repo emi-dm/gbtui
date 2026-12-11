@@ -1,0 +1,15 @@
+#!/bin/sh
+# Before every push: the whole suite, including the contract tests that run
+# gbt's CLI against the real gbench CLI. They need gbench installed (gbt setup);
+# without it they would be skipped, so the push is refused instead.
+# Skip once with: git push --no-verify
+set -e
+if ! node -e 'import("./src/gbench/locate.ts").then(m => process.exit(m.locateGbench() ? 0 : 1))' 2>/dev/null; then
+  echo "pre-push: gbench is not installed, so gbt's contract with gbench can't be checked." >&2
+  echo "          install it (gbt setup) or push with --no-verify" >&2
+  exit 1
+fi
+echo "pre-push: typecheck + all tests (unit, screens, e2e, contract with $(gbench --version 2>/dev/null | head -1))"
+npm run --silent typecheck
+npm test >/tmp/gbtui-pre-push.log 2>&1 || { grep -E "^✖|not ok|Error" /tmp/gbtui-pre-push.log | head -40; echo "pre-push: tests failed (full log: /tmp/gbtui-pre-push.log)" >&2; exit 1; }
+echo "pre-push: ok"
