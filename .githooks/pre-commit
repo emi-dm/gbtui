@@ -1,0 +1,7 @@
+#!/bin/sh
+# Before every commit: types and the fast tests (unit + screens), a few seconds.
+# Skip once with: git commit --no-verify
+set -e
+echo "pre-commit: typecheck + fast tests"
+npm run --silent typecheck
+npm run --silent test:fast >/dev/null 2>&1 || { npm run --silent test:fast; exit 1; }

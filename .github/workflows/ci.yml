@@ -1,0 +1,77 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+  contract:
+    # gbt's CLI against the real gbench CLI (test/contract): flags, --list,
+    # --dry-run, a real eval run against a scripted endpoint (log lines, exit
+    # code, result files, events) and the preflight API used to build images.
+    # "pinned" is the commit in gbench-compat.json and must pass; "main" tells
+    # us early that gbench changed its contract.
+    name: contract (gbench ${{ matrix.gbench }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        gbench: [pinned, main]
+    continue-on-error: ${{ matrix.gbench == 'main' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: astral-sh/setup-uv@v6
+      - run: npm ci
+      - run: (sudo apt-get update || true) && sudo apt-get install -y bubblewrap
+      - name: Resolve the gbench ref
+        id: ref
+        run: |
+          if [ "${{ matrix.gbench }}" = pinned ]; then echo "ref=$(jq -r '.tested[-1].commit' gbench-compat.json)" >> "$GITHUB_OUTPUT"
+          else echo "ref=main" >> "$GITHUB_OUTPUT"; fi
+      - name: gbench's sources (its official contract docs), same ref
+        uses: actions/checkout@v4
+        with:
+          repository: google-deepmind/gbench
+          ref: ${{ steps.ref.outputs.ref }}
+          path: gbench-src
+          sparse-checkout: |
+            docs
+            gbench/core/scaffold.py
+          sparse-checkout-cone-mode: false
+      - name: Install gbench (${{ matrix.gbench }})
+        run: |
+          uv tool install --python 3.12 --managed-python "gbench @ git+https://github.com/google-deepmind/gbench@${{ steps.ref.outputs.ref }}" --with transformers
+          gbench --version
+      - name: Cache Hugging Face tokenizers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-gpt2-v1
+      - run: npm run test:contract
+        env:
+          GBENCH_SRC: ${{ github.workspace }}/gbench-src
+          GBTUI_CONTRACT_REQUIRED: "1"
+  native:
+    # One native executable with scriptc (linux-x64 carries ICU).
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: (sudo apt-get update || true) && sudo apt-get install -y clang lld
+      - run: npm ci
+      - run: npm run build:native
+      - run: ./dist/gbt --version && ./dist/gbt schema --json > /dev/null

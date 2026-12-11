@@ -1,0 +1,95 @@
+
+Canonical-sync provenance (89/89 reconciled, 88 version-pinned, 1 date-only):
+
+  suite                   synced         status     upstream/checksum ref
+  ----------------------  -------------  ---------  ------------------------
+  aa_lcr                  2026-10-09     pinned     9a77ef56b717057ade24ceab4d273712a0b4f19e
+  acebench                2026-10-10.2   pinned     56dd66cf6439b0d9655ee1b353e4cd745c6f664e
+  agent_dojo              2026-10-11     pinned     0.1.35 (benchmark v1.2.2, attack important_i
+  aider_polyglot          2026-10-14     pinned     5dc9490bb35f9729ef2c95d00a19ccd30c26339c (ai
+  aime                    2026-10-09     pinned     git-blob:477c34f71173e0df66da83283e3bbe20359
+  amc_aime                2026-10-09     pinned     69d78a4a2c840e82d69af6bc742bda09005f6316
+  api_bank                2026-10-10     pinned     sha256:66978bd75f70048885822e9c6955b89cc3c83
+  arc_agi                 2026-10-10     pinned     git-tree:4a19f8327d45dda5e1809ee47be08bf1484
+  beam_128k               2026-10-09     pinned     b2da22eac88bb0874c64665f13457eb99835774a
+  bfcl                    2026-10-10     pinned     6ea57973c7a6097fd7c5915698c54c17c5b1b6c8
+  bfcl_live               2026-10-09     pinned     6ea57973c7a6097fd7c5915698c54c17c5b1b6c8
+  bfcl_v4_agentic         2026-10-13     pinned     6ea57973c7a6097fd7c5915698c54c17c5b1b6c8 (bf
+  bigcodebench            2026-10-09     pinned     09dd993f46c3fbf3a799465bb96d524edcb0b199
+  browsecomp              2026-10-10.2   pinned     sha256:7b24471cd5b3eb2a46830a14802b5c029ea62
+  bundled_detection       2026-10-09.2   pinned     sha256:4f7e2ccb2866ec5041993c9cf2a952bbed696
+  causalbench             2026-10-10.3   pinned     21d80350e27a6206f536cf90a09e95d9e856c761
+  chartqa                 2026-10-09     pinned     af8b6f5c08c95085271561c2a3f9d15f2b5a9031
+  charxiv                 2026-10-09.2   pinned     sha256:c4b151cef2aba35523764dd1091d719d64acf
+  cimemories              2026-10-11     pinned     sha256:08101f8bf2ba387fa639a1218cbc8fb8c5287
+  coco_caption            2026-10-09     pinned     sha256:ed6fc0915058cad0fb7b4f6d96659263e04de
+  codeforces              2026-10-09     pinned     fbe3f6e903ee854eec2e69e9d96d0306cde59baf
+  complexfuncbench        2026-10-11     pinned     sha256:be1e0f5951b666f6543b946e915a431a39bbd
+  copilot_bench_swe       2026-10-10.3   pinned     sha256:030cfd7f2a704c4c0226e7f104c725a3b4123
+  cruxeval                2026-10-09     pinned     190faf16d175b5847b0af05d937872b1fb395942
+  custom_jsonl            2026-10-09     date-only  
+  cyberseceval            2026-10-09.2   pinned     sha256:df19f7c51911d46d0ae5c069b7093728db8e6
+  deepsearch_qa           2026-10-09     pinned     b2623f8653065c2672de6d941fc5434cd652376c
+  docvqa                  2026-10-09     pinned     539088ef8a8ada01ac8e2e6d4e372586748a265e
+  frames                  2026-10-09.2   pinned     58d9fb6330f3ab1316d1eca12e5e8ef23dcc22ef
+  gaia                    2026-10-08     pinned     682dd723ee1e1697e00360edccf2366dc8418dd9 (ga
+  gaia2                   2026-10-09.2   pinned     1.2.0
+  gdpval                  2026-10-11     pinned     11e7900cdcac61bc4daf59e65feb238acda98fbf
+  gorilla_apibench        2026-10-09     pinned     6ea57973c7a6097fd7c5915698c54c17c5b1b6c8
+  gpqa                    2026-10-10.3   pinned     83022cefff930aea54f654c0b282e74b9eeda5c6
+  gpqa_diamond            2026-10-10.3   pinned     83022cefff930aea54f654c0b282e74b9eeda5c6
+  gsm8k                   2026-09-25     pinned     d6de81643928d653435c431bae19945d41d32520
+  healthbench             2026-10-10.3   pinned     sha256:e99dd3c6372c10d6fcc5e385c5fae69d0dd40
+  hmmt                    2026-10-09     pinned     git-blob:fc7284aa6aa621dc6e6d2b4aaac5ed3e00a
+  humanitys_last_exam     2026-10-09     pinned     5a81a4c7271a2a2a312b9a690f0c2fde837e4c29
+  i18n_translate          2026-10-09     pinned     sha256:5ef66d76e183ed40450086ad6fa7beccda1fb
+  ifeval                  2026-10-09     pinned     e6890f85757dd84e27ca6df2dd30651dafad28e0
+  imo_answer_bench        2026-10-09     pinned     sha256:275877a9d988d85278fad3a5f8a41d7f83393
+  infographicvqa          2026-10-09     pinned     539088ef8a8ada01ac8e2e6d4e372586748a265e
+  lab_bench               2026-10-09     pinned     998a8e0a40cf116c80e1b0e7a805ebb5fb9fa838
+  lcb                     2026-10-09     pinned     28fef95ea8c9f7a547c8329f2cd3d32b92c1fa24
+  livebench               2026-10-11     pinned     0baa4aa7a78dc0276c0ccf28779dba1113580e18
+  loft_scifact            2026-10-09     pinned     sha256:f7ef0719c1edb7adc343f3b5411c178686024
+  longbench_v2_code       2026-10-10.3   pinned     2e00731f8d0bff23dc4325161044d0ed8af94c1e
+  mcp_atlas               2026-10-12     pinned     f24ba3fb0bfa484c86acb28431fad6d7282455f9
+  mcp_bench               2026-10-09.2   pinned     7a8eaeae83a842a2949080acc5473f65e1569daf
+  medxpertqa              2026-10-10     pinned     7e7c465a68eb2b866926bfa59c8c9d17a8daba65
+  mmlu                    2026-10-09     pinned     c30699e8356da336a370243923dbaf21066bb9fe
+  mmlu_pro                2026-10-10     pinned     b189ec765aa7ed75c8acfea42df31fdae71f97be
+  mmlu_redux              2026-10-10     pinned     372ea425445d51e1ba1188c56e5e893f8138621f
+  mmmu_pro                2026-10-09.2   pinned     563f3e84bb3b90893083a1f039cfa13077f2302b
+  mobilegym               2026-10-22     pinned     sha256:933a8499c71450f135eda70f9107af72b56b4
+  mobilegym_pp            2026-10-22     pinned     sha256:933a8499c71450f135eda70f9107af72b56b4
+  mrcr                    2026-10-09     pinned     f4c69fae7cf81f7ca26b9fee34b392a50f6b8a1d
+  multi_swe_bench         2026-10-11     pinned     24f493f8a103e72312ded4f6b9c89f081d69cb09, 88
+  multilingual_mmlu       2026-10-09     pinned     325a01dc3e173cac1578df94120499aaca2e2504
+  multipl_e               2026-10-09     pinned     sha256:604b7afc237ae416e02c97166759b3a56667a
+  nestful                 2026-10-09     pinned     git-blob:ab49f52a8a11289247f7f4c1b5265c01d44
+  nexusraven_api_eval     2026-10-09.2   pinned     f32882763bb3e220722883821919c14abdd3d156
+  ojbench                 2026-10-09     pinned     61cf9986f22c25d08e1657b03742124099c74353
+  omnidocbench            2026-10-09     pinned     193627ae9e97d89188468ed1ee3b7a856ff76044
+  putnam                  2026-10-09.2   pinned     git-blob:77675840ebadc2bc9b5a93f390bb0a678f3
+  putnam_formal           2026-10-09.2   pinned     git-tree:f10ab3f77620e127ca58cae55924f6449da
+  ruler                   2026-10-09.2   pinned     c3f5e3b4f87f97e048793bb510a3a6b19a46bf3a
+  scicode                 2026-10-09     pinned     sha256:48b0272a88b17dbd29777c217e1b4fb2b019b
+  screenspot              2026-10-09     pinned     sha256:fdd1595b64179e31407eed5929fa12e80adc6
+  screenspot_pointing     2026-10-09.2   pinned     sha256:fdd1595b64179e31407eed5929fa12e80adc6
+  seal_tools              2026-10-09     pinned     ce753ecd60ed08dd376984035de531ab8421f1c6
+  simpleqa                2026-10-10.2   pinned     sha256:feee3f7e7db3617e94e8fcf1977b756ec420e
+  skillsbench             2026-10-13     pinned     9a1f4dd5f7659f75707435da3ce854b6e48321d1
+  spider2                 2026-09-27     pinned     cafb867313aab4e674652054198f383cf4018943
+  swe_bench_live          2026-10-11     pinned     a145aa87c62361532dacaa243398978164b234b7, 62
+  swe_bench_multilingual  2026-10-10.3   pinned     sha256:92abca7cb527b41a9f66d03a26ce441ff7319
+  swe_bench_pro           2026-10-11.2   pinned     sha256:1067f72c1f43bbc578276888625db3b836ceb
+  swe_lancer              2026-10-09     pinned     51052cede8cc608f95bb00346635e03759013e5a
+  t_eval                  2026-10-10     pinned     58f22406404d7e2a4f36856a19c7f4dc28a0a5f0
+  tau2                    2026-09-29     pinned     b7ea9074c1cba482b30687fecdb5c8425fd6f619 (ma
+  tau3                    2026-09-29     pinned     b7ea9074c1cba482b30687fecdb5c8425fd6f619 (ma
+  terminal_bench          2026-10-11.2   pinned     sha256:7d7bdc1cbedad549fc1140404bd4dc45e5fd0
+  textvqa                 2026-10-09     pinned     9c0699cd19768ac5ab97568f6b3cbac4c0062884
+  toolbench               2026-10-10.3   pinned     aa4ed9f4737ad98bd706663f01d63623c3427812
+  ui_control_osworld      2026-10-09.2   pinned     fc31a9049664292fcb35d6e501ee1dc839f2cf6d
+  wildbench               2026-10-10.2   pinned     sha256:e1fbdc5d46deca34e77f92991c23b0476860e
+  wildclawbench           2026-10-13     pinned     316334ccc4a87b9b5635ad73da99b4dfc0b3887e
+  wmdp                    2026-10-09     pinned     4600d6bf73ba2cf7037ae7feada03315839ef185
+

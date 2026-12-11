@@ -1,0 +1,3 @@
+#!/bin/sh
+# Fake bubblewrap for the fake sbx microVM: only has to exist (probes run `command -v bwrap`).
+exit 0

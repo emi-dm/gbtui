@@ -1,0 +1,297 @@
+usage: gbench [-h] [--version] [--models MODELS [MODELS ...]] [--format {hf,gguf,both}] [--served-model-id SERVED_MODEL_ID] [--personal] [--serving-only] [--throughput-only] [--text-only]
+              [--multimodal-only] [--stress-test] [--no-stress-test] [--stress-threshold STRESS_THRESHOLD] [--itl-slo-ms ITL_SLO_MS] [--stress-reps STRESS_REPS]
+              [--stress-client-procs STRESS_CLIENT_PROCS] [--stress-max-qps STRESS_MAX_QPS] [--stress-max-prompts STRESS_MAX_PROMPTS] [--stress-min-samples STRESS_MIN_SAMPLES]
+              [--stress-certify {auto,always,off}] [--stress-certify-budget STRESS_CERTIFY_BUDGET] [--quality] [--quality-only] [--scenarios SCENARIOS [SCENARIOS ...]] [--golden] [--golden-only]
+              [--golden-tasks GOLDEN_TASKS [GOLDEN_TASKS ...]] [--evals EVALS [EVALS ...]] [--eval-thinking] [--max-output-tokens MAX_OUTPUT_TOKENS] [--eval-max-soft-tokens EVAL_MAX_SOFT_TOKENS]
+              [--suite-timeout SUITE_TIMEOUT] [--eval-n-shot EVAL_N_SHOT] [--eval-categories EVAL_CATEGORIES] [--eval-limit EVAL_LIMIT] [--shard SHARD] [--eval-concurrency EVAL_CONCURRENCY]
+              [--sandboxes SANDBOXES] [--temperature TEMPERATURE] [--attempt-count ATTEMPT_COUNT] [--eval-plugins-dir EVAL_PLUGINS_DIR [EVAL_PLUGINS_DIR ...]] [--eval-custom-jsonl EVAL_CUSTOM_JSONL]
+              [--evals-only] [--preflight] [--smoke] [--parallel-suites N] [--list-plugins [PATH]] [--eval-provenance] [--calibrate] [--list [{evals,pillars,presets,golden,models,plugins,all}]]
+              [--preset {quick,default}] [--campaign {chat-like,agentic,prefill-heavy,decode-heavy,mixed,long-decode} [{chat-like,agentic,prefill-heavy,decode-heavy,mixed,long-decode} ...]]
+              [--dataset {random,custom,hf}] [--dataset-path DATASET_PATH] [--num-iterations NUM_ITERATIONS] [--warmup-iterations WARMUP_ITERATIONS] [--max-cv-percent MAX_CV_PERCENT]
+              [--batch-sizes BATCH_SIZES [BATCH_SIZES ...]] [--input-lengths INPUT_LENGTHS [INPUT_LENGTHS ...]] [--output-lengths OUTPUT_LENGTHS [OUTPUT_LENGTHS ...]] [--num-prompts NUM_PROMPTS]
+              [--num-gpus NUM_GPUS] [--tensor-parallel TENSOR_PARALLEL] [--gpus GPUS] [--tool-call-parser NAME] [--reasoning-parser NAME] [--vllm-serve-args 'ARGS'] [--max-model-len MAX_MODEL_LEN]
+              [--gemmaclaw-commit GEMMACLAW_COMMIT] [--gemmaclaw-path GEMMACLAW_PATH] [--remote-endpoint REMOTE_ENDPOINT] [--tokenizer TOKENIZER] [--tokenizer-trust-remote-code]
+              [--results-dir RESULTS_DIR] [--tags TAGS [TAGS ...]] [--skip-existing] [--merge DIR [DIR ...]] [--no-skip-existing] [--dry-run] [--verbose]
+              [--gpu-memory-utilization GPU_MEMORY_UTILIZATION] [--mm-probe-timeout MM_PROBE_TIMEOUT] [--timeout TIMEOUT] [--min-free-gb MIN_FREE_GB] [--stage-to-gcs STAGE_TO_GCS]
+
+Open Model Performance Benchmark Suite
+
+options:
+  -h, --help            show this help message and exit
+  --version, -v         show program's version number and exit
+
+Model Selection:
+  --models MODELS [MODELS ...]
+                        Models to benchmark: HuggingFace ids (e.g. google/gemma-4-31B-it) or local checkpoint directories. With --remote-endpoint, the id the endpoint serves (e.g. an Ollama tag),
+                        with --tokenizer naming the model's tokenizer.
+  --format {hf,gguf,both}
+                        Model format to serve locally: hf (the HuggingFace checkpoint, the only one gbench serves). gguf and both are refused.
+  --served-model-id SERVED_MODEL_ID, --golden-model-id SERVED_MODEL_ID, --eval-model-id SERVED_MODEL_ID
+                        The id the endpoint serves the model under, when it differs from --models (e.g. an endpoint that serves several models, or a tag other than the HuggingFace id). It must be
+                        listed by the endpoint's /v1/models. Without it the served id must match the model's HuggingFace id, path or name, or the endpoint must serve exactly one model when --models
+                        is not given. Applies with --remote-endpoint: the server gbench launches serves the model under its --models id or path, so a local run refuses any other value. --golden-
+                        model-id and --eval-model-id are aliases.
+
+Benchmark Types:
+  --personal            Personal-device mode: 'what will this model do on my machine'. Single-stream, text-only, serving-only, few samples, full decode; reports peak decode tok/s + TTFT. Use with
+                        --remote-endpoint (e.g. Ollama). Incompatible with --campaign.
+  --serving-only        Run only serving benchmarks
+  --throughput-only     Run only throughput benchmarks
+  --text-only           Run only text benchmarks, skip multimodal even for capable models
+  --multimodal-only     Run only multimodal benchmarks (for models that support it)
+  --stress-test         Run only stress test (ramp-up to find max sustainable throughput)
+  --no-stress-test      Skip stress test (included by default in all presets)
+  --stress-threshold STRESS_THRESHOLD
+                        P99 TTFT SLO in ms for the stress QPS sweep. GLOBAL override (applies to every campaign); default None => the per-campaign SLO map (config.CAMPAIGN_SLOS: 1000 ms chat-like
+                        and decode-heavy, 2500 ms mixed, 5000 ms agentic, prefill-heavy and long-decode); without --campaign: 5000 ms TTFT / 200 ms ITL. Tunable for laptop/H100/GB200.
+  --itl-slo-ms ITL_SLO_MS, --stress-tpot-threshold ITL_SLO_MS
+                        P99 ITL/TBT (inter-token, decode-cadence) SLO in ms for the stress QPS sweep. GLOBAL override; default None => the per-campaign map (100 ms, about 10 tok/s without
+                        speculative decoding, for every campaign); without --campaign: 5000 ms TTFT / 200 ms ITL. A rate is sustainable only if BOTH the TTFT and the ITL/TBT SLO hold. The P99 comes
+                        from the server ITL histogram (one gap per engine step) when it decides, else the client per-token gap, else the client gap between streamed chunks; under speculative
+                        decoding the client per-token gap (or, without a tokenizer, the server histogram against SLO x tokens per step). (--stress-tpot-threshold is a back-compat alias.)
+  --stress-reps STRESS_REPS
+                        Sweeps per stress run; each gives a bracket [pass, fail] and the median repeat's limit is certified (--stress-certify). Env GBENCH_STRESS_REPS (flag wins). Default None => 3.
+  --stress-client-procs STRESS_CLIENT_PROCS
+                        OS processes for the multi-process stress load generator (removes the single-asyncio-client CPU-contention confound at the knee). Auto-capped to cpu_count-1, so a large value
+                        is safe on small hosts. Env GBENCH_STRESS_CLIENT_PROCS (flag wins). Default None => min(32, cpu_count-1).
+  --stress-max-qps STRESS_MAX_QPS
+                        Safety cap on the open-loop arrival-rate sweep (env GBENCH_STRESS_MAX_QPS; flag wins). Default None => 8192. Raise it further only if a host passes the SLO at the cap (the
+                        knee is then censored at the cap, not measured); pair with a higher --stress-client-procs so the client can offer the extra load without becoming the bottleneck (weak clients
+                        hit client_bound first and are excluded).
+  --stress-max-prompts STRESS_MAX_PROMPTS
+                        Optional cap on requests per stress rate point (env GBENCH_STRESS_MAX_PROMPTS; flag wins), recorded when set. Default: no cap - a point sends max(40, rate x 60 s, rate x (3 x
+                        latency + 10 s)) requests, never fewer.
+  --stress-min-samples STRESS_MIN_SAMPLES
+                        Min requests in a stress point's cohort (those planned after its ramp-up) to judge it (env GBENCH_STRESS_MIN_SAMPLES; flag wins). Default None => 15. Lowering it only makes
+                        the bracket sweep cheaper; when certification runs, the reported limit is certified with percentile-sized probes either way.
+  --stress-certify {auto,always,off}
+                        Certify the reported stress limit with percentile-sized probes (a cohort of >= 1099 requests for the P99 SLO, about 1400 sent, the same rule on every device) inside the
+                        sweep's bracket (env GBENCH_STRESS_CERTIFY; default auto = within --stress-certify-budget; always = ignore the budget; off = report the bracket, labelled UNCERTIFIED).
+  --stress-certify-budget STRESS_CERTIFY_BUDGET
+                        Minutes the stress certification may take, per stress pass (text and multimodal each; env GBENCH_STRESS_CERTIFY_BUDGET_MIN; default 120; 0 = do not certify in auto mode;
+                        always ignores the budget). The budget is checked before each probe. If it runs out after a probe passed, that rate is reported as a certified lower bound; if none passed,
+                        the bracket is reported UNCERTIFIED with the time certifying would need.
+  --quality             Run quality (gemmaclaw agentic) benchmarks
+  --quality-only        Run only quality (gemmaclaw agentic) benchmarks
+  --scenarios SCENARIOS [SCENARIOS ...]
+                        GemmaClaw QA scenario ids to run (the `id:` of a qa/scenarios/**/*.md at the pinned commit, e.g. memory-recall mcp-plugin-tools-call; not file paths), each passed to the
+                        suite as --scenario <id>
+  --golden              Run Golden Set deterministic smoke-test tasks
+  --golden-only         Run only Golden Set deterministic smoke-test tasks
+  --golden-tasks GOLDEN_TASKS [GOLDEN_TASKS ...]
+                        List of specific Golden task IDs or JSON files to run
+
+Evaluation Benchmarks:
+  --evals EVALS [EVALS ...]
+                        Select evaluation benchmark suites to run (space or comma-separated, or 'all', 'plugins')
+  --eval-thinking, --enable-thinking, --thinking
+                        Let the model think/reason (default OFF everywhere). For SERVING, gbench otherwise sends a no-think system prompt so a reasoning model (e.g. gemma-4 on Ollama) measures pure
+                        answer generation, not an accidental chain-of-thought workload (which inflates TTFT and causes 0-content 'empty' replies). For EVALS, enables the model's reasoning mode:
+                        native suites send chat_template_kwargs.enable_thinking on every request, and delegated harnesses that take the toggle forward it (e.g. livebench, aider_polyglot). Some
+                        suites also change their prompt with it (e.g. cruxeval, screenspot_pointing).
+  --max-output-tokens MAX_OUTPUT_TOKENS
+                        Maximum generation tokens per eval response. REQUIRED for eval runs: it bounds generation and materially affects scores (truncation reads as a failure), so it must be
+                        explicit for runs to be comparable. e.g. --max-output-tokens 65536.
+  --eval-max-soft-tokens EVAL_MAX_SOFT_TOKENS
+                        The served model's processor setting max_soft_tokens (the image soft-token budget) for vision evals on a server gbench launches; a value the model's processor does not accept
+                        is refused by the server. Only for a model whose processor declares a max_soft_tokens setting (checked before the run: a model without one is an error). Default: the model's
+                        own processor setting.
+  --suite-timeout SUITE_TIMEOUT
+                        Per-suite wall-clock budget in seconds (default: OFF). When set, a suite that exceeds it is reported as 'timeout' and the sweep continues, so one wedged harness cannot stall
+                        the run. Destructive: the suite's partial results are lost and its child processes/containers are not reaped, so leave it unset unless running unattended.
+  --eval-n-shot EVAL_N_SHOT
+                        Few-shot exemplar count for MMLU (dev split), MMLU-Pro (validation split), and GSM8K (the fixed Wei et al. 8-shot CoT exemplars, not train rows). Default: canonical 5-shot
+                        for mmlu/mmlu_pro and 8-shot for gsm8k; pass 0 for 0-shot. mmlu/mmlu_pro accept 0-5 and gsm8k 0-8; a larger value is an error.
+  --eval-categories EVAL_CATEGORIES
+                        Comma-separated category override, routed per suite: bfcl takes any of BFCL's 22 scoring categories (e.g. 'simple_python,multi_turn_base,memory_kv'; groups: all, all_scoring,
+                        single_turn, non_live, live, multi_turn, agentic, memory, web_search, python, non_python), bfcl_v4_agentic its agentic ones (memory_kv, memory_vector, memory_rec_sum,
+                        web_search_base, web_search_no_snippet); swe_bench_live takes its SWE-bench-Live leaderboard settings (lite, full, verified, ccpp, csharp, java, tsjs, go, rust, windows;
+                        default all ten). Each suite gets only its own names and runs its full track when it gets none; a name no selected suite knows is an error. Only with --evals bfcl,
+                        bfcl_v4_agentic, swe_bench_live or all.
+  --eval-limit EVAL_LIMIT, --limit EVAL_LIMIT
+                        Run N samples per suite in total (e.g. --eval-limit 10). A sample is one distinct dataset item (question, task, instance, problem, conversation). N is the total for the whole
+                        suite, never N per tab, split, setting, language, domain, scenario, pass or mode: a suite with several settings spreads the N over them (a setting that gets 0 is not run).
+                        The attempts a protocol makes per sample (lcb's n=10, arc_agi's 2 attempts, avg@k / pass@k repeats, --attempt-count) are unchanged and are not extra samples. Each suite logs
+                        its planned workload in one line at its start and records it in its result as eval_limit_plan (limit, samples, per_setting, attempts_per_sample, and the unit total:
+                        generations, rollouts, episodes or conversations, named for what one attempt is); under --shard the plan counts that shard's samples. Without it every suite runs its full
+                        set.
+  --shard SHARD         Run shard I of N (e.g. --shard 3/8) to split each eval across machines: a reproducible, non-overlapping subset of each suite that unions back to the full set. Partitions the
+                        full ordered sample set first; --eval-limit then draws up to its count from this shard (so N shards run up to N x --eval-limit items). Sets GBENCH_SHARD (an exported
+                        GBENCH_SHARD is used when the flag is absent; a malformed value is an error). Every result records shard, shard_index and shard_count, its traces a global_idx and a shard-
+                        independent sample_key, and a partial shard is not leaderboard-comparable; an empty shard reports accuracy null (empty_shard). A suite that cannot shard runs its full set on
+                        every node and records shard_applied=false, and so do the other pillars the run selects (performance, quality, Golden Set; listed in metadata.json shard_not_applied). Merge
+                        the nodes' results with --merge (a suite's own merge_shards, else a re-count of its traces; a suite that has neither is refused; see docs/distributed-gbench.md).
+  --eval-concurrency EVAL_CONCURRENCY
+                        Concurrent requests per eval suite (the HTTP concurrency of suites that send their own requests). Default: --batch-sizes[0] (1 unless --batch-sizes is given). Containerized
+                        suites use --sandboxes when it is set. Recorded as config.eval_concurrency.
+  --sandboxes SANDBOXES
+                        Concurrency level for containerized/sandboxed evaluations (e.g. terminal_bench, copilot_bench_swe, the swe_bench family, multipl_e, bigcodebench). Defaults to --batch-sizes.
+                        Suites whose harness runs strictly one task at a time (e.g. ui_control_osworld, a single-VM loop) ignore it.
+  --temperature TEMPERATURE
+                        Sampling temperature for the model under test in the benchmarks. Default, for EVERY suite: 1.0 with --thinking, 0.0 without it. A benchmark's official or upstream temperature
+                        is never applied, and a temperature is always sent (harness-owned sampling such as aider_polyglot's and the agentic suites' included; other official params such as top_p are
+                        kept; a suite with official sampling still records the official values). This flag overrides that rule in both modes (a suite whose harness cannot take the value records that
+                        it was not applied). Measured 2026-08-17: at no-think, 1.0 halves degenerate repetition versus greedy (78%->38% on looping prompts) - so 0.0 no-think loops more, which the
+                        looping metrics surface. A single eval can be overridden without touching the rest of the run via GBENCH_<EVAL>_TEMPERATURE, which takes precedence over this flag.
+  --attempt-count ATTEMPT_COUNT, --attempts ATTEMPT_COUNT
+                        Generate this many independent attempts per sample and report avg@k, pass@k and pass^k (default: 1). Most published numbers for small benchmarks are not single-sample - AIME
+                        is avg@4-64, GPQA-Diamond avg@10, ARC-AGI pass@2 by rule. At --temperature 0 the attempts differ only through server nondeterminism, which measures reproducibility rather
+                        than the benchmark. Multiplies generation cost by k. Batch-scored suites that have not opted in run 1 attempt and say so on the result.
+  --eval-plugins-dir EVAL_PLUGINS_DIR [EVAL_PLUGINS_DIR ...], --eval-plugins-path EVAL_PLUGINS_DIR [EVAL_PLUGINS_DIR ...]
+                        Directory or Python file path(s) containing custom/private eval suite plugins (*.py)
+  --eval-custom-jsonl EVAL_CUSTOM_JSONL
+                        Path to custom JSONL evaluation dataset file for zero-code adhoc evaluation
+  --evals-only          Run only specific evaluation benchmarks (skip serving, throughput, stress, quality, golden)
+  --preflight           Check what every selected suite needs before anything is generated, then exit: each suite's own prerequisite check (images, checkouts, datasets, credentials; a suite without
+                        one: the local image it names), the Gemini key for the suites that use the Gemini cascade, free disk under --results-dir (GBENCH_PREFLIGHT_MIN_DISK_GB, default 100), the
+                        Docker daemon, and the endpoint's /v1/models from this host and from a container on Docker's bridge network. All checks run at once; no model request, no image build. Prints
+                        a PASS/FAIL table with each failure's reason and exits 2 on any FAIL (docs/smoke.md).
+  --smoke               Check that every selected suite works end to end, without measuring anything: --preflight, then each suite whose checks passed runs ONE sample (--eval-limit 1) as a
+                        --parallel-suites pool (default 12), its agent episodes ending after the first action (GBENCH_SMOKE=1), its endpoint behind a recording tap. A suite PASSes when a model reply
+                        came back, every model request carried the run's temperature rule, --thinking switch and at most --max-output-tokens, an agent's follow-up request arrived (its action ran) or
+                        the sample was scored, and a result was written. --thinking, --max-output-tokens and the temperature are the run's own. A model request silent for GBENCH_SMOKE_HANG_S (300)
+                        while the server generates nothing FAILs its suite as a hang, and the whole run stops at GBENCH_SMOKE_DEADLINE_S (3900). Needs --remote-endpoint. Writes <--results-
+                        dir>/smoke-<timestamp>/ with a PASS/FAIL table and no scores; exits 2 on any FAIL (docs/smoke.md).
+  --parallel-suites N   Run the selected suites as a pool of up to N gbench processes at once, one per suite (default 1: the serial sweep). Longest suites first (earlier wall times), never two
+                        suites of one family at once (shared images, files or ports; the SWE family and the long-context suites 2 at a time), the Gemini search rate split between the search suites,
+                        a new suite started only while the server has fewer than GBENCH_POOL_MAX_INFLIGHT (default 48) requests in flight, a WARNING when a suite writes nothing for
+                        GBENCH_POOL_STALL_S (default 600 s). Every suite's result is the same eval_*.json a serial run writes, with the concurrency it ran under (`pool`); one summary.json and
+                        eval_summary.csv cover them all. Needs --remote-endpoint. Writes <--results-dir>/pool-<timestamp>/ (docs/smoke.md).
+  --list-plugins [PATH]
+                        List all evaluation plugins discovered at PATH (defaults to current directory) and exit
+  --eval-provenance     Print the canonical-sync provenance table (when each eval was last reconciled against its upstream, and against what version) and exit. Suites shown as 'unverified' have no
+                        reconcile record yet.
+  --calibrate           Inspect local hardware (GPUs, their occupancy and VRAM, CPU, RAM, Docker and its network address pools) and print recommended --num-gpus (the idle GPUs, and the tensor-
+                        parallel size each --models model needs) / --sandboxes / --eval-concurrency, then exit. A requested --sandboxes that would over-subscribe the machine (CPU/RAM, or the free
+                        Docker networks when terminal_bench, swe_bench_pro or swe_lancer is selected) is refused before a real run (override with GBENCH_SKIP_CALIBRATION_GUARD=1).
+  --list [{evals,pillars,presets,golden,models,plugins,all}]
+                        List what gbench can run (evals, pillars, presets, golden, models, plugins, all) and exit
+
+Configuration:
+  --preset {quick,default}
+                        Configuration preset (default: default)
+  --campaign {chat-like,agentic,prefill-heavy,decode-heavy,mixed,long-decode} [{chat-like,agentic,prefill-heavy,decode-heavy,mixed,long-decode} ...]
+                        Specific performance campaign scenario(s) to run
+  --dataset {random,custom,hf}
+                        Override the serving/throughput data source (random, custom, or hf). ShareGPT is not selectable here - run it via `--campaign chat-like`, which pairs it with the correct SLOs
+                        and context.
+  --dataset-path DATASET_PATH
+                        Path or HF ID for custom dataset
+  --num-iterations NUM_ITERATIONS
+                        Number of iterations per config (default: 3)
+  --warmup-iterations WARMUP_ITERATIONS
+                        Number of warmup iterations (default: 1)
+  --max-cv-percent MAX_CV_PERCENT
+                        Max acceptable CV% for validation (default: 5.0)
+  --batch-sizes BATCH_SIZES [BATCH_SIZES ...]
+                        Custom batch sizes to test
+  --input-lengths INPUT_LENGTHS [INPUT_LENGTHS ...]
+                        Custom input lengths for throughput tests
+  --output-lengths OUTPUT_LENGTHS [OUTPUT_LENGTHS ...]
+                        Custom output lengths for throughput tests
+  --num-prompts NUM_PROMPTS
+                        (advanced) Fallback prompt count. The SERVING pillar auto-sizes its own sample count per config, so this does not control it (and is rejected with --serving-only); tune
+                        serving via --batch-sizes / --output-lengths or --personal. Throughput uses its own fixed count.
+  --num-gpus NUM_GPUS   Number of GPUs to use (validates against available GPUs). Required for any local run, which launches a vLLM server (performance, evals, quality, Golden Set), so tensor-
+                        parallel matches the model size; omit only with --remote-endpoint. --dry-run validates it as the real run would.
+  --tensor-parallel TENSOR_PARALLEL
+                        Tensor parallel size: 1, 2, 4, 8 or 16, at most --num-gpus (default: --num-gpus). When smaller, --num-gpus must be a multiple of it and the server runs --num-gpus / --tensor-
+                        parallel data-parallel replicas (--data-parallel-size).
+  --gpus GPUS           Comma-separated GPU indices or UUIDs a local server runs on (as many as --num-gpus). Each must run no other process. Default: the first idle GPUs (no compute process, at
+                        least 80% of memory free) among those CUDA_VISIBLE_DEVICES exposes; too few idle GPUs is an error. The server gets CUDA_VISIBLE_DEVICES set to the chosen UUIDs, and the run
+                        records them.
+  --tool-call-parser NAME
+                        The served model's vLLM tool-call parser, for the eval, quality and Golden Set server gbench launches: adds `--enable-auto-tool-choice --tool-call-parser NAME`. Required for
+                        a local run of a suite that sends native tools (see --list evals; e.g. bfcl, tau2, the agentic SWE suites), which otherwise gets HTTP 400 on every request. Recorded in the
+                        scaffold. Not used with --remote-endpoint (configure that server yourself).
+  --reasoning-parser NAME
+                        The served model's vLLM reasoning parser, for the eval, quality and Golden Set server gbench launches: adds `--reasoning-parser NAME`, so a --thinking reply separates its
+                        reasoning from its answer. Required for a local --thinking run of the evals or the quality pillar; `none` states that the model has none (nothing is passed to vLLM). Recorded
+                        in the scaffold. Not used with --remote-endpoint.
+  --vllm-serve-args 'ARGS'
+                        Extra `vllm serve` arguments for every server gbench launches (one quoted string, shell-split and appended last; write it with '=' since it starts with '--', e.g. --vllm-
+                        serve-args='--trust-remote-code --chat-template t.jinja'). Env GBENCH_VLLM_SERVE_ARGS when the flag is absent. Arguments gbench sets itself (--port, --host, --max-model-len,
+                        --tensor-parallel-size, --data-parallel-size, --gpu-memory-utilization, --max-logprobs, the parser flags, the scheduler and prefix-caching flags, --served-model-name, --api-
+                        key, --hf-token, --config) are refused, naming the gbench flag to use. Recorded in the scaffold.
+  --max-model-len MAX_MODEL_LEN
+                        Context window of the vLLM server gbench launches. Performance runs default to a uniform 4096, or to the campaign's size with --campaign (the larger KV cache lowers max
+                        concurrency). Eval and quality runs default to the model's native window, whatever the campaign; set this to cap it (e.g. when its KV cache does not fit), or pass -1 to let
+                        vLLM fit the window to GPU memory. A positive value must exceed --max-output-tokens.
+  --gemmaclaw-commit GEMMACLAW_COMMIT
+                        Target gemmaclaw git commit, branch or tag (default: the pinned release d8bc698). A branch or tag is resolved to a commit sha before the run, so the quality scaffold_id moves
+                        when the scorer does. Pass 'main' to score against the current development tip instead
+  --gemmaclaw-path GEMMACLAW_PATH
+                        Path to local gemmaclaw repository checkout (optional)
+  --remote-endpoint REMOTE_ENDPOINT
+                        Remote OpenAI-compatible endpoint to benchmark instead of starting a local vLLM server (e.g. https://host:8000/v1). Normalized once to end in /v1 (http://h:1 becomes
+                        http://h:1/v1). Its key: VLLM_API_KEY (or OPENAI_API_KEY).
+  --tokenizer TOKENIZER
+                        HuggingFace model ID or local directory path for tokenization when benchmarking custom remote endpoints or Ollama tags. On a local run whose --vllm-serve-args give the server
+                        a --tokenizer, that one is used when this flag is not given (and this flag, when given, must name the same one)
+  --tokenizer-trust-remote-code
+                        Load the model's tokenizer with trust_remote_code=True in gbench's own tokenizer loads (the Golden Set chat-template leak check, prompt counting, the performance pillars'
+                        tokenizers), e.g. for a --remote-endpoint whose tokenizer ships custom code. On a local run, --trust-remote-code in --vllm-serve-args already sets it
+
+Output:
+  --results-dir RESULTS_DIR
+                        Directory for benchmark results (default: ./results). Each run writes its own <timestamp> directory under it. A directory that already is a run directory (metadata.json or an
+                        eval_*.json in it) is continued in place, by one run at a time: a run that finds another run still writing there (swarm nodes given one shared directory) writes its own
+                        <timestamp> directory inside it instead.
+  --tags TAGS [TAGS ...]
+                        List of arbitrary key:value tags to assign to this run (e.g., family:gemma-1b stage:prod)
+  --skip-existing       Reuse a previous result for a suite instead of running it. OFF by default: a reused result was measured by whatever the code was then, so opt in only when resuming an
+                        interrupted run against unchanged code. A result under --results-dir (newest by its own finished_at stamp) is reused only if it holds all of: the same canonical_sync stamp;
+                        the same run_shape (temperature, --max-output-tokens, --eval-thinking, --eval-limit, shard, --eval-n-shot, soft tokens, --attempt-count, routed categories, served id and
+                        window, judge and search cascades, serve settings, the suite's run-shaping env knobs, the custom JSONL's sha256); the same evals scaffold id; status success or
+                        completed_with_errors. A result that cannot be read, or has no run_shape (an older gbench), is never reused and the suite re-runs.
+  --merge DIR [DIR ...]
+                        Merge the eval results of a sharded run: each DIR is (or contains) one node's results directory. The shards must be 1..N of one run (the same N, --eval-limit, gbench commit
+                        and evals scaffold), each with status success or completed_with_errors; the merged result per suite is written under a new --results-dir/merged-<timestamp>/ of its own.
+                        Suites with a corpus or macro headline merge through their own merge_shards; others are re-counted from the union of their traces (an item found in two shards is refused).
+                        With --dry-run the shards are checked and merged and nothing is written. Runs nothing else, then exits (2 when the shards are incomplete or inconsistent).
+  --no-skip-existing    Explicitly re-run every benchmark (this is the default).
+
+Execution:
+  --dry-run             Show what would be executed without running: the planned conditions, and per model the vllm serve command of each server a local run launches, its port, GPUs and base URL.
+                        Validates --num-gpus / --tensor-parallel / --gpus and the sandbox concurrency as the real run would (an invalid value exits non-zero).
+  --verbose             Enable verbose logging
+  --gpu-memory-utilization GPU_MEMORY_UTILIZATION
+                        GPU memory utilization (default: 0.9)
+  --mm-probe-timeout MM_PROBE_TIMEOUT
+                        Seconds to wait for the remote multimodal capability probe (default 10; --personal defaults to 120 for slow CPU vision). Raise it if a capable-but-slow endpoint is wrongly
+                        detected as text-only.
+  --timeout TIMEOUT     Per-request serving timeout in seconds (default 600). Applied to both remote paths: text (urllib) uses it as a per-read STALL timeout (hung prefill), MM (aiohttp) as a TOTAL
+                        wall-clock cap. Raise it for large models / long outputs on slow devices.
+  --min-free-gb MIN_FREE_GB
+                        Explicit minimum free VRAM per GPU (GB). Overrides the model-aware weights-fit advisory and re-enables a hard free-memory pre-check. Use to unblock/limit on non-datacenter
+                        GPUs (default: model-aware, advisory-only).
+
+Staging Utilities:
+  --stage-to-gcs STAGE_TO_GCS
+                        Stage models locally (downloading from HF if needed) and upload to the specified GCS destination (e.g. gs://my-bucket/path/). Benchmarks will not be run.
+
+Examples:
+  # Quick smoke test on one model (a HuggingFace id or a local checkpoint directory)
+  gbench --preset quick --models google/gemma-4-E4B-it --num-gpus 1
+
+  # Two models, text and multimodal performance
+  gbench --models google/gemma-4-E4B-it google/gemma-4-31B-it --num-gpus 2
+
+  # Multimodal benchmarks only (for models that support images)
+  gbench --models google/gemma-4-E4B-it --num-gpus 1 --multimodal-only
+
+  # Tool-calling evals on a server gbench launches: pass the model's parsers
+  gbench --models org/model --num-gpus 1 --evals bfcl --max-output-tokens 16384 \
+         --tool-call-parser <parser> --reasoning-parser <parser>
+
+  # Dry run: the plan, the server commands, ports and GPUs, without running anything
+  gbench --dry-run --models google/gemma-4-E4B-it --num-gpus 1
+
+Environment knobs: every per-suite knob is GBENCH_<SUITE>_<KNOB> (older bare names like TAU2_* still
+work as deprecated aliases). Full list incl. decoding/judge/search knobs: docs/evals/env-knobs.md.
+Per-suite temperature: GBENCH_<SUITE>_TEMPERATURE (overrides --temperature).
+
+Exit codes: 0 every pillar produced its result; 1 a model verdict failed (Golden Set failing
+cases); 2 a harness error (a server that did not start, a suite without a score, a pillar that
+raised, an unreachable endpoint): not a verdict on the model.
+        

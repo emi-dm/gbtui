@@ -1,0 +1,31 @@
+# gbtui's Linux image for gbench: bubblewrap for code-executing suites and the
+# Docker CLI for docker-out-of-docker suites (the socket is mounted only when
+# the user enables it). Build: gbt docker build
+FROM python:3.12-slim
+
+ARG GBENCH_SPEC="gbench @ git+https://github.com/google-deepmind/gbench"
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    PYTHONUNBUFFERED=1 \
+    GBENCH_SANDBOX=required \
+    UV_TOOL_BIN_DIR=/usr/local/bin \
+    UV_TOOL_DIR=/opt/uv-tools
+
+# The Docker CLI is its own package (docker-cli) since Debian trixie; older
+# bases only have docker.io. Either way gbench needs the `docker` binary.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        bubblewrap ca-certificates git curl \
+    && (apt-get install -y --no-install-recommends docker-cli || apt-get install -y --no-install-recommends docker.io) \
+    && command -v docker \
+    && rm -rf /var/lib/apt/lists/*
+
+# gbtui reads this without starting a container: Docker-class suites need the CLI.
+LABEL gbtui.docker-cli="1"
+
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
+
+# The venv lives outside /tmp: gbench's bubblewrap jail mounts a fresh /tmp.
+RUN uv tool install --python 3.12 "${GBENCH_SPEC}" --with transformers \
+    && gbench --version
+
+ENTRYPOINT ["gbench"]

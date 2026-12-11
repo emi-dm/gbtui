@@ -1,0 +1,38 @@
+#!/bin/bash
+# Fake Docker Sandboxes CLI for tests: same syntax as `sbx` (docs.docker.com/reference/cli/sbx),
+# but `exec` runs the command locally. Records every call in $FAKE_SBX_LOG.
+echo "sbx $*" >> "${FAKE_SBX_LOG:-/dev/null}"
+args=("$@")
+[ "${args[0]}" = "--no-input" ] && args=("${args[@]:1}")
+case "${args[0]}" in
+  version) echo "sbx fake 0.0.0"; exit 0 ;;
+  create|policy) echo "ok"; exit 0 ;;
+  ls)
+    # FAKE_SBX_STATE: running (default) | stopped | missing
+    st="${FAKE_SBX_STATE:-running}"
+    if [ "$st" = missing ]; then echo "[]"; else echo "[{\"name\":\"${FAKE_SBX_NAME:-gbtui-runner}\",\"agent\":\"shell\",\"status\":\"$st\"}]"; fi
+    exit 0 ;;
+  exec)
+    i=1; workdir=""; envs=()
+    while [ $i -lt ${#args[@]} ]; do
+      a="${args[$i]}"
+      case "$a" in
+        -w|--workdir) workdir="${args[$((i+1))]}"; i=$((i+2)) ;;
+        -e|--env) v="${args[$((i+1))]}"; if [[ "$v" == *=* ]]; then envs+=("$v"); else envs+=("$v=${!v}"); fi; i=$((i+2)) ;;
+        -*) i=$((i+1)) ;;
+        *) break ;;
+      esac
+    done
+    name="${args[$i]}"; i=$((i+1))
+    [ "$name" = "${FAKE_SBX_NAME:-gbtui-runner}" ] || { echo "sandbox $name not found" >&2; exit 125; }
+    [ -n "$workdir" ] && cd "$workdir"
+    # Inside the "microVM": gbench is the fake one; bwrap and docker are present.
+    export PATH="$(dirname "$0"):$PATH"
+    cmd=("${args[@]:$i}")
+    # A login shell would let the host's profile (path_helper, ~/.local/bin) put the
+    # REAL gbench first; inside a real microVM there is no such profile.
+    [ "${cmd[0]}" = bash ] && [ "${cmd[1]}" = -lc ] && cmd[1]=-c
+    exec env "${envs[@]}" "${cmd[@]}"
+    ;;
+esac
+echo "unknown sbx command: ${args[*]}" >&2; exit 2
